@@ -21,6 +21,20 @@ export default function RootLayout({
           signUpUrl="/sign-up"
           signInFallbackRedirectUrl="/"
           signUpFallbackRedirectUrl="/"
+          localization={{
+            signIn: {
+              start: {
+                title: "Sign in to Compound",
+                titleCombined: "Sign in to Compound",
+              },
+            },
+            signUp: {
+              start: {
+                title: "Create your Compound account",
+                titleCombined: "Create your Compound account",
+              },
+            },
+          }}
           appearance={{
             variables: {
               colorPrimary: "#C4FA4F",

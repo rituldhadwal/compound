@@ -543,7 +543,7 @@ export function PortalView({ portal, onPortalUpdate, onResetRequested }: PortalV
                 {transcript && (
                   <div className="text-xs text-[var(--ink-muted)]">
                     <span className="uppercase tracking-wider">
-                      {inputSource === "voice" ? `Saaras · ${detectedLang}` : "You"}
+                      {inputSource === "voice" ? `Voice note · ${detectedLang}` : "You"}
                     </span>
                     <p className="mt-1 text-sm text-[var(--ink)]">&ldquo;{transcript}&rdquo;</p>
                   </div>
@@ -569,7 +569,7 @@ export function PortalView({ portal, onPortalUpdate, onResetRequested }: PortalV
                 <div className="rounded-xl bg-[var(--surface-2)] p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-[var(--ink-muted)]">
-                      {telemetry.ttsModel || "Bulbul voice"}
+                      Voice reply
                     </span>
                     {audioBase64 ? (
                       <button
@@ -667,7 +667,7 @@ export function PortalView({ portal, onPortalUpdate, onResetRequested }: PortalV
             <div className="space-y-1">
               <h1 className="text-3xl font-bold tracking-tight text-[var(--ink)]">Usage</h1>
               <p className="text-sm text-[var(--ink-muted)]">
-                Real check-ins, comebacks, and Sarvam voice calls on your account.
+                Real check-ins, comebacks, and voice coaching sessions on your account.
               </p>
             </div>
 
@@ -700,18 +700,18 @@ export function PortalView({ portal, onPortalUpdate, onResetRequested }: PortalV
 
             <div className="rounded-xl border border-[var(--border-hair)] bg-[var(--surface)] p-4 space-y-2 text-xs text-[var(--ink-muted)] tabular">
               <div className="text-[11px] uppercase tracking-wider text-[var(--ink)] font-medium mb-1">
-                Sarvam AI usage
+                Voice &amp; coach activity
               </div>
               <div className="flex justify-between">
-                <span>saaras:v4 (STT calls)</span>
+                <span>Voice check-ins transcribed</span>
                 <span>{portal.usage.sttCalls}</span>
               </div>
               <div className="flex justify-between">
-                <span>sarvam-105b (Reasoning calls)</span>
+                <span>Rescue plans generated</span>
                 <span>{portal.usage.llmCalls}</span>
               </div>
               <div className="flex justify-between">
-                <span>bulbul (TTS calls)</span>
+                <span>Voice replies spoken</span>
                 <span>{portal.usage.ttsCalls}</span>
               </div>
             </div>
@@ -766,7 +766,7 @@ export function PortalView({ portal, onPortalUpdate, onResetRequested }: PortalV
                   {user?.fullName || user?.firstName || "Account active"}
                 </div>
                 <div className="text-xs text-[var(--ink-muted)] truncate">
-                  {user?.primaryEmailAddress?.emailAddress || "Synced via Clerk"}
+                  {user?.primaryEmailAddress?.emailAddress || "Account synced"}
                 </div>
               </div>
               <UserButton />
@@ -880,9 +880,9 @@ export function PortalView({ portal, onPortalUpdate, onResetRequested }: PortalV
           ))}
         </nav>
         <div className="text-center text-[11px] text-[var(--ink-muted)] tabular">
-          SAARAS {telemetry.sttMs !== null ? `${telemetry.sttMs}ms` : "✓"} · 105B{" "}
-          {telemetry.llmMs !== null ? `${telemetry.llmMs}ms` : "✓"} · BULBUL{" "}
-          {telemetry.ttsMs !== null ? `${telemetry.ttsMs}ms` : "✓"}
+          {telemetry.sttMs !== null || telemetry.llmMs !== null || telemetry.ttsMs !== null
+            ? `VOICE ${telemetry.sttMs ?? "—"}ms · PLAN ${telemetry.llmMs ?? "—"}ms · AUDIO ${telemetry.ttsMs ?? "—"}ms`
+            : "PRIVATE ACCOUNT · VOICE & TEXT CHECK-INS"}
         </div>
       </footer>
     </main>

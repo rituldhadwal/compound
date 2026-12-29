@@ -218,7 +218,7 @@ export function OnboardingFlow({ firstName, onComplete }: OnboardingFlowProps) {
 
               <div className="space-y-2 pt-1">
                 <label htmlFor="lang-select" className="block text-xs text-[var(--ink-muted)]">
-                  Voice coaching language (Sarvam)
+                  Voice coaching language
                 </label>
                 <select
                   id="lang-select"
@@ -424,7 +424,7 @@ export function OnboardingFlow({ firstName, onComplete }: OnboardingFlowProps) {
             </h2>
             <p className="text-xs text-[var(--ink-muted)]">
               {loaderStep === 0 && "Creating your Compound profile..."}
-              {loaderStep === 1 && "Personalizing your floor action with Sarvam 105B..."}
+              {loaderStep === 1 && "Personalizing your emergency floor action..."}
               {loaderStep === 2 && "Seeding +100 starter Aura & usage tracker..."}
             </p>
           </div>
@@ -509,7 +509,7 @@ export function OnboardingFlow({ firstName, onComplete }: OnboardingFlowProps) {
       )}
 
       <footer className="text-center text-[11px] text-[var(--ink-muted)] tabular">
-        PERSONALIZED WITH SARVAM-105B
+        PERSONALIZED FOR REALISTIC COMEBACKS
       </footer>
     </main>
   );

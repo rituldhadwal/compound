@@ -18,7 +18,7 @@ export function LandingView() {
       <div className="space-y-8 py-10">
         <section className="space-y-4">
           <div className="text-[11px] font-semibold tracking-[0.18em] text-[var(--ink-muted)] uppercase">
-            Voice habit coach · Sarvam AI
+            Voice habit coach
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-[var(--ink)] leading-[1.1]">
             Missed today? Keep the thread alive.
@@ -57,9 +57,8 @@ export function LandingView() {
             <span className="font-semibold text-[var(--lime-safe)] tabular">02</span>
             <p className="text-[var(--ink-muted)] leading-relaxed">
               <span className="text-[var(--ink)] font-medium">Rescue rough days by voice.</span>{" "}
-              <span className="text-[var(--ink)]">saaras:v4</span> hears English or Indic
-              check-ins; <span className="text-[var(--ink)]">sarvam-105b</span> prescribes a tiny
-              floor action.
+              Speak in English or Indian languages; Compound diagnoses the friction and prescribes a
+              tiny floor action.
             </p>
           </div>
           <div className="flex items-start gap-3">
@@ -73,7 +72,7 @@ export function LandingView() {
       </div>
 
       <footer className="text-center text-[11px] text-[var(--ink-muted)] tabular">
-        POWERED BY SARVAM · SAARAS · 105B · BULBUL
+        VOICE CHECK-IN · ADAPTIVE RESCUE · PRIVATE PORTAL
       </footer>
     </main>
   );
