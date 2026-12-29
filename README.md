@@ -1,11 +1,16 @@
 # Compound
 
-**Resolutions don't die from laziness — they die on the first missed day. Compound is the Hinglish voice coach that rescues that day in 15 seconds.**
-
-> Strava made running social. Compound makes consistency social — aura for showing up, double for coming back.
+**Resolutions don't die from laziness — they die on the first missed day. Compound is a voice-first habit rescue coach powered by Sarvam AI.**
 
 - **Live Link:** https://compound-aura.vercel.app
-- **Demo Video (75s):** `[Add Loom / YouTube link]`
+
+---
+
+## User Journey
+
+1. **Landing (`/`):** Zero prefilled data — crisp Hero overview with **Create account** (`/sign-up`) and **Log in** (`/sign-in`), plus floating Google One-Tap.
+2. **New User Onboarding:** Collects your real habit goal, preferred Sarvam language, typical streak breaker, bare-minimum floor duration, and check-in window → runs an animated **+100 Aura** setup loader while `sarvam-105b` personalizes your identity line, floor action, and daily cue → lets you refine before entering your portal.
+3. **Existing User Portal:** Routes returning accounts straight into their live portal with real Day counter, real 7-day calendar line, voice/text check-ins, and a **Usage** tab tracking real check-ins, comebacks, full show-ups, Sarvam API call counts, and activity history.
 
 ---
 
@@ -13,32 +18,25 @@
 
 | Model | Role in Compound | API Route |
 | :--- | :--- | :--- |
-| **`saaras:v4`** (`codemix` mode) | Transcribes messy 15-second Hinglish/English voice excuses directly from the mic. | [`src/app/api/stt/route.ts`](src/app/api/stt/route.ts) |
-| **`sarvam-105b`** | Diagnoses the real barrier (never shaming) and prescribes a 2–8 minute floor version + cue + honest identity evidence. | [`src/app/api/chat/route.ts`](src/app/api/chat/route.ts) |
-| **`bulbul:v4-flash`** (fallback `bulbul:v3`) | Speaks warm, plain, zero-guilt coaching back in the user's own language mix. | [`src/app/api/tts/route.ts`](src/app/api/tts/route.ts) |
-
----
-
-## Psychology Loop
-
-- **Miss:** You skip the 45-minute gym block after an 8 PM escalation and speak a 15-second Hinglish voice check-in instead of vanishing.
-- **Barrier diagnosis:** `sarvam-105b` identifies the real friction (*energy*, *time*, *travel*, *forgot*) without resetting streaks or blaming character.
-- **Floor version:** Shrinks tonight's workout into a 2–8 minute rescue action anchored to an existing cue (*"7-min walk + 20 squats · Shoes by the charger, right after your last call"*).
-- **Comeback aura:** Tapping **Done — claim +250 aura** flips `AURA AT RISK` to `AURA PROTECTED` and fills today's capsule—rewarding recovery more than effortless streaks.
-
----
-
-## Rescue Moment Screenshot
-
-![Compound rescue moment](./docs/screenshot.png)
+| **`saaras:v4`** (`codemix`) | Transcribes 2–15s voice check-ins across English and Indian languages. | [`src/app/api/stt/route.ts`](src/app/api/stt/route.ts) |
+| **`sarvam-105b`** | Personalizes onboarding goals, diagnoses missed-day barriers, and generates 2–8 min floor rescues. | [`src/app/api/chat/route.ts`](src/app/api/chat/route.ts) / [`src/app/api/portal/route.ts`](src/app/api/portal/route.ts) |
+| **`bulbul:v4-flash`** / **`bulbul:v3`** | Speaks warm, non-shaming voice replies across Sarvam's 11 supported Indian languages (`en-IN`, `hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `gu-IN`, `pa-IN`, `od-IN`). | [`src/app/api/tts/route.ts`](src/app/api/tts/route.ts) |
 
 ---
 
 ## Aura Scoring Rules
 
-- **+100 aura:** Normal full show-up
-- **+250 comeback aura:** Missed day rescued with tonight's floor version (comebacks count more than easy days)
-- **-300 aura at risk:** Warning shown when today sits at zero — never an instant reset to zero
+- **+100 starter aura:** Awarded once account setup & goal personalization completes
+- **+100 show up:** Full daily habit completion
+- **+250 comeback aura:** Missed or exhausting day rescued with tonight's floor action
+- **-300 at midnight:** Warning state when today has not yet been logged
+
+---
+
+## Authentication & Persistence
+
+- **Auth:** `@clerk/nextjs` (Core 3) supporting Google OAuth, Google One-Tap, and `/sign-in` / `/sign-up`.
+- **State & Usage:** Stored per user in Clerk metadata via [`src/app/api/portal/route.ts`](src/app/api/portal/route.ts).
 
 ---
 
@@ -46,6 +44,6 @@
 
 ```bash
 npm install
-# Add SARVAM_API_KEY=... to .env.local
+# Add SARVAM_API_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, and CLERK_SECRET_KEY to .env.local
 npm run dev
 ```

@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as { text?: string; language_code?: string };
     const text = (body.text || "").trim().slice(0, 500);
-    const lang = body.language_code || "hi-IN";
+    const lang = body.language_code || "en-IN";
 
     if (!text) {
       return NextResponse.json({ error: "Text is required" }, { status: 400 });
@@ -56,37 +56,44 @@ export async function POST(req: NextRequest) {
     }
 
     if (!apiKey) {
-      return NextResponse.json({
-        error: "Missing SARVAM_API_KEY",
-        latencyMs: Date.now() - startedAt,
-      }, { status: 503 });
+      return NextResponse.json(
+        {
+          error: "Missing SARVAM_API_KEY",
+          latencyMs: Date.now() - startedAt,
+        },
+        { status: 503 }
+      );
     }
 
-    // Attempt bulbul:v4-flash first, then fallback to bulbul:v3
-    const attempts: Array<{ model: string; payload: Record<string, unknown> }> = [
-      {
-        model: "bulbul:v4-flash",
-        payload: {
-          text,
-          target_language_code: lang,
-          model: "bulbul:v4-flash",
-          speaker: "shubh_enhi_ads",
-          pace: 1.0,
-          speech_sample_rate: 22050,
-        },
-      },
-      {
+    const v3Attempt = {
+      model: "bulbul:v3",
+      payload: {
+        text,
+        target_language_code: lang,
         model: "bulbul:v3",
-        payload: {
-          text,
-          target_language_code: lang,
-          model: "bulbul:v3",
-          speaker: "shubh",
-          pace: 1.0,
-          speech_sample_rate: 22050,
-        },
+        speaker: "shubh",
+        pace: 1.0,
+        speech_sample_rate: 22050,
       },
-    ];
+    };
+
+    const attempts: Array<{ model: string; payload: Record<string, unknown> }> =
+      lang === "hi-IN" || lang === "en-IN"
+        ? [
+            {
+              model: "bulbul:v4-flash",
+              payload: {
+                text,
+                target_language_code: lang,
+                model: "bulbul:v4-flash",
+                speaker: "shubh_enhi_ads",
+                pace: 1.0,
+                speech_sample_rate: 22050,
+              },
+            },
+            v3Attempt,
+          ]
+        : [v3Attempt];
 
     for (const attempt of attempts) {
       const result = await callSarvamTts(apiKey, attempt.payload);
