@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,42 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ClerkProvider
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+          signInFallbackRedirectUrl="/"
+          signUpFallbackRedirectUrl="/"
+          appearance={{
+            variables: {
+              colorPrimary: "#C4FA4F",
+              colorPrimaryForeground: "#09090B",
+              colorBackground: "#111114",
+              colorInput: "#18181D",
+              colorInputForeground: "#FAFAFA",
+              colorForeground: "#FAFAFA",
+              colorMutedForeground: "#84848E",
+              colorBorder: "rgba(255, 255, 255, 0.12)",
+            },
+            elements: {
+              card: {
+                border: "1px solid rgba(255, 255, 255, 0.1)",
+              },
+              socialButtonsBlockButton: {
+                backgroundColor: "#FAFAFA",
+                color: "#09090B",
+                borderColor: "#FAFAFA",
+              },
+              socialButtonsBlockButtonText: {
+                color: "#09090B",
+                fontWeight: "600",
+              },
+            },
+          }}
+        >
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, RotateCcw, Square, Volume2 } from "lucide-react";
+import { GoogleOneTap, Show, SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import type { CompoundCoachResponse } from "@/lib/sarvam";
 
 interface DayBar {
@@ -46,6 +47,9 @@ const INITIAL_SQUAD: SquadMember[] = [
 ];
 
 export default function CompoundPage() {
+  const { user, isLoaded: isUserLoaded } = useUser();
+  const storagePrefix = user?.id ? `compound_${user.id}` : "compound";
+
   const [tab, setTab] = useState<"today" | "squad" | "you">("today");
   const [identity, setIdentity] = useState(
     "Show up for gym consistency even on messy workdays."
@@ -87,37 +91,47 @@ export default function CompoundPage() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const restoredPrefixRef = useRef<string | null>(null);
 
-  // Restore saved localStorage state
+  // Restore saved localStorage state scoped per user
   useEffect(() => {
+    if (!isUserLoaded) return;
     try {
-      const savedAura = localStorage.getItem("compound_aura_v3");
+      const savedAura = localStorage.getItem(`${storagePrefix}_aura_v3`);
       if (savedAura) {
         const n = Number(savedAura);
         if (!Number.isNaN(n) && n >= 0) {
           setAura(n);
           setDisplayAura(n);
         }
+      } else {
+        setAura(2200);
+        setDisplayAura(2200);
       }
-      const savedRescued = localStorage.getItem("compound_rescued_v3");
-      if (savedRescued === "true") setRescuedToday(true);
 
-      const savedId = localStorage.getItem("compound_identity_v3");
+      const savedRescued = localStorage.getItem(`${storagePrefix}_rescued_v3`);
+      setRescuedToday(savedRescued === "true");
+
+      const savedId = localStorage.getItem(`${storagePrefix}_identity_v3`);
       if (savedId) setIdentity(savedId);
 
-      const savedLast = localStorage.getItem("compound_last_v3");
+      const savedLast = localStorage.getItem(`${storagePrefix}_last_v3`);
       if (savedLast) {
         const parsed = JSON.parse(savedLast) as {
           transcript?: string;
           result?: CompoundCoachResponse;
         };
-        if (parsed.transcript) setTranscript(parsed.transcript);
-        if (parsed.result) setResult(parsed.result);
+        setTranscript(parsed.transcript || "");
+        setResult(parsed.result || null);
+      } else {
+        setTranscript("");
+        setResult(null);
       }
+      restoredPrefixRef.current = storagePrefix;
     } catch {
-      // Ignore storage errors
+      restoredPrefixRef.current = storagePrefix;
     }
-  }, []);
+  }, [isUserLoaded, storagePrefix]);
 
   // Smooth aura count-up animation
   useEffect(() => {
@@ -139,14 +153,15 @@ export default function CompoundPage() {
   }, [aura, displayAura]);
 
   useEffect(() => {
+    if (!isUserLoaded || restoredPrefixRef.current !== storagePrefix) return;
     try {
-      localStorage.setItem("compound_aura_v3", String(aura));
-      localStorage.setItem("compound_rescued_v3", String(rescuedToday));
-      localStorage.setItem("compound_identity_v3", identity);
+      localStorage.setItem(`${storagePrefix}_aura_v3`, String(aura));
+      localStorage.setItem(`${storagePrefix}_rescued_v3`, String(rescuedToday));
+      localStorage.setItem(`${storagePrefix}_identity_v3`, identity);
     } catch {
       // Ignore quota errors
     }
-  }, [aura, rescuedToday, identity]);
+  }, [aura, rescuedToday, identity, isUserLoaded, storagePrefix]);
 
   const playBase64Audio = useCallback(async (b64: string, mime: string) => {
     try {
@@ -249,7 +264,7 @@ export default function CompoundPage() {
 
         try {
           localStorage.setItem(
-            "compound_last_v3",
+            `${storagePrefix}_last_v3`,
             JSON.stringify({ transcript: clean, result: chatJson.data })
           );
         } catch {
@@ -264,7 +279,7 @@ export default function CompoundPage() {
         }
       }
     },
-    [fetchAndPlayTts, identity]
+    [fetchAndPlayTts, identity, storagePrefix]
   );
 
   const stopRecording = useCallback(() => {
@@ -396,13 +411,31 @@ export default function CompoundPage() {
 
   return (
     <main className="min-h-screen flex flex-col justify-between px-5 pt-6 pb-6 mx-auto max-w-md">
+      <Show when="signed-out">
+        <GoogleOneTap signInForceRedirectUrl="/" signUpForceRedirectUrl="/" />
+      </Show>
       <div className="space-y-7">
         {/* Minimal Brand Header */}
-        <header className="flex items-center justify-between">
+        <header className="flex items-center justify-between gap-3">
           <span className="text-lg font-semibold tracking-tight text-[var(--ink)]">
             Compound
           </span>
-          <span className="text-xs font-medium text-[var(--ink-muted)] tabular">DAY 17</span>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-medium text-[var(--ink-muted)] tabular">DAY 17</span>
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button
+                  type="button"
+                  className="rounded-full border border-[var(--border-hair)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink)] hover:border-white/25 cursor-pointer transition-colors"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </div>
         </header>
 
         {tab === "today" && (
@@ -725,8 +758,37 @@ export default function CompoundPage() {
             <div className="space-y-1">
               <h1 className="text-3xl font-bold tracking-tight text-[var(--ink)]">You</h1>
               <p className="text-sm text-[var(--ink-muted)]">
-                Your target identity and Sarvam voice stack telemetry.
+                Your target identity, Google account, and Sarvam voice telemetry.
               </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border-hair)] bg-[var(--surface)] p-4 flex items-center justify-between gap-3">
+              <Show when="signed-in">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-[var(--ink)] truncate">
+                    {user?.fullName || user?.firstName || "Signed in"}
+                  </div>
+                  <div className="text-xs text-[var(--ink-muted)] truncate">
+                    {user?.primaryEmailAddress?.emailAddress || "Google account linked"}
+                  </div>
+                </div>
+                <UserButton />
+              </Show>
+              <Show when="signed-out">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-[var(--ink)]">Save your aura</div>
+                  <div className="text-xs text-[var(--ink-muted)]">
+                    One-click Google sign-in syncs your rescues.
+                  </div>
+                </div>
+                <SignInButton mode="modal">
+                  <button
+                    type="button"
+                    className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#09090B] shrink-0 cursor-pointer"
+                  >
+                    Continue
+                  </button>
+                </SignInButton>
+              </Show>
             </div>
             <div className="space-y-2">
               <label htmlFor="id-input" className="block text-xs text-[var(--ink-muted)]">
